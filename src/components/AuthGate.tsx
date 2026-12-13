@@ -1,4 +1,4 @@
-import { Alert, Button, Center, Loader, Paper, PasswordInput, Stack, Text, TextInput, Title } from '@mantine/core'
+import { Alert, Button, Center, Group, Loader, Paper, PasswordInput, Stack, Text, TextInput, Title } from '@mantine/core'
 import type { Session } from '@supabase/supabase-js'
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { supabase } from '../lib/supabase'
@@ -17,6 +17,8 @@ type Access = 'checking' | 'member' | 'denied'
 export function AuthGate({ children }: { children: (signOut: (() => void) | null) => ReactNode }) {
   const [session, setSession] = useState<Session | null | undefined>(undefined)
   const [access, setAccess] = useState<Access>('checking')
+  const [accessError, setAccessError] = useState<string | null>(null)
+  const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
     if (!supabase) return
@@ -34,8 +36,11 @@ export function AuthGate({ children }: { children: (signOut: (() => void) | null
       .select('role')
       .eq('user_id', userId)
       .maybeSingle()
-      .then(({ data, error }) => setAccess(!error && data ? 'member' : 'denied'))
-  }, [userId])
+      .then(({ data, error }) => {
+        setAccessError(error ? `${error.message}${error.code ? ` (${error.code})` : ''}` : null)
+        setAccess(!error && data ? 'member' : 'denied')
+      })
+  }, [userId, attempt])
 
   if (!supabase) return <>{children(null)}</>
   if (session === undefined) return <FullLoader />
@@ -44,23 +49,49 @@ export function AuthGate({ children }: { children: (signOut: (() => void) | null
     supabase?.auth.signOut()
   }
   if (access === 'checking') return <FullLoader />
-  if (access === 'denied')
+  if (access === 'denied') {
+    const tablesMissing = !!accessError && /members|schema cache|does not exist|PGRST205|42P01/i.test(accessError)
     return (
-      <Center h="100vh" p="md">
-        <Paper withBorder p="xl" maw={420}>
+      <Center mih="100vh" p="md">
+        <Paper withBorder p="xl" maw={480}>
           <Stack>
-            <Title order={3}>No access yet</Title>
-            <Text>
-              {session.user.email} is signed in but is not a member of this workspace. Ask the owner to add this
-              account.
+            {accessError ? (
+              <>
+                <Title order={3}>{tablesMissing ? 'The database is not set up yet' : 'Could not check access'}</Title>
+                {tablesMissing && (
+                  <Text size="sm">
+                    Supabase has not created this app's tables. In Supabase, open Project Settings → Integrations →
+                    GitHub and check that Deploy to production is on for the main branch, then push a commit or run
+                    the setup SQL from the repository's supabase/migrations folder in the SQL Editor.
+                  </Text>
+                )}
+                <Alert color="red" p="xs">
+                  <Text size="xs">{accessError}</Text>
+                </Alert>
+              </>
+            ) : (
+              <>
+                <Title order={3}>No access yet</Title>
+                <Text size="sm">
+                  {session.user.email} is signed in but is not a member of this workspace. Ask the owner to add this
+                  account.
+                </Text>
+              </>
+            )}
+            <Text size="xs" c="dimmed">
+              Account id: {session.user.id}
             </Text>
-            <Button variant="default" onClick={signOut}>
-              Sign out
-            </Button>
+            <Group grow>
+              <Button onClick={() => setAttempt((n) => n + 1)}>Check again</Button>
+              <Button variant="default" onClick={signOut}>
+                Sign out
+              </Button>
+            </Group>
           </Stack>
         </Paper>
       </Center>
     )
+  }
   return <>{children(signOut)}</>
 }
 
