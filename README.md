@@ -41,7 +41,9 @@ database password.
    auto-confirm. The **first account ever created becomes the owner** automatically.
 3. **Supabase → Authentication → Sign In / Providers**: turn off **Allow new users to sign up**, so nobody else can
    create an account. (Anyone who did would see no data anyway.)
-4. **Vercel**: import this repository. Vite is detected automatically; no environment variables are needed.
+4. **Vercel**: import this repository itself (not a copy: if it is not listed, give the Vercel GitHub app access
+   to it). Production branch `main`. Vite is detected automatically; no environment variables are needed. Every
+   push to `main` then deploys.
 5. **Supabase → Authentication → URL Configuration**: set **Site URL** to the Vercel address, so password-reset
    emails link to the app.
 6. Open the Vercel address on the phone (Chrome → menu → **Install app**) and on the PC (Chrome or Edge → install
