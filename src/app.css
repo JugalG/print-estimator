@@ -1,0 +1,111 @@
+html,
+body {
+  background: var(--mantine-color-gray-0);
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.cell-input input,
+.cell-input .mantine-Select-input {
+  min-width: 70px;
+}
+
+.sticky-panel {
+  position: sticky;
+  top: 72px;
+}
+
+.mobile-summary {
+  position: sticky;
+  top: 56px;
+  z-index: 50;
+}
+
+.message-preview {
+  white-space: pre-wrap;
+  font-family: inherit;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* Printing: only the print sheet is shown. */
+.print-only {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm;
+  }
+  html,
+  body {
+    background: #fff !important;
+  }
+  .no-print,
+  .mantine-AppShell-header,
+  .mantine-AppShell-navbar,
+  .mantine-AppShell-footer {
+    display: none !important;
+  }
+  .mantine-AppShell-main {
+    padding: 0 !important;
+  }
+  .screen-only {
+    display: none !important;
+  }
+  .print-only {
+    display: block !important;
+  }
+}
+
+.print-sheet {
+  color: #111;
+  font-size: 11pt;
+  line-height: 1.45;
+}
+
+.print-sheet h1 {
+  font-size: 18pt;
+  margin: 0;
+}
+
+.print-sheet h2 {
+  font-size: 13pt;
+  margin: 18px 0 6px;
+}
+
+.print-sheet table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 6px 0 12px;
+}
+
+.print-sheet th,
+.print-sheet td {
+  border: 1px solid #bbb;
+  padding: 5px 8px;
+  text-align: left;
+  vertical-align: top;
+}
+
+.print-sheet td.r,
+.print-sheet th.r {
+  text-align: right;
+}
+
+.print-sheet .muted {
+  color: #555;
+}
+
+.print-sheet .head {
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 2px solid #222;
+  padding-bottom: 8px;
+  margin-bottom: 12px;
+}
